@@ -123,11 +123,18 @@ for(const k of Object.keys(all)){
 
 for(const [id,o] of Object.entries(all)){
  o.shell.bright=1.07;o.shape.height=.225;o.shape.relief=.17;o.shell.gloss=.16;o.shell.rough=.5;o.shell.bump=.004;
- if(id==='pixel'){o.layers.perHit=2;o.layers.regions=36;o.layers.hold=.44;o.layers.repeat=.31;o.layers.travel=.23;o.layers.dragGap=.135;o.layers.dragFirst=.14;o.layers.delay=.045;o.hint=['轻点敲碎糖霜，戳一戳爱心','再点一下，挤出果酱','沿着脆皮划开，戳破小爱心','再敲碎剩下的糖霜','把果酱拢回来，戳破爱心'];o.sound.crust=['glass1','glass2','egg1'];}
+ if(id==='pixel'){o.layers.perHit=3;o.layers.regions=36;o.layers.hold=.44;o.layers.repeat=.31;o.layers.travel=.23;o.layers.dragGap=.135;o.layers.dragFirst=.14;o.hint=['轻点敲碎糖霜，戳一戳爱心','再点一下，挤出果酱','沿着脆皮划开，戳破小爱心','再敲碎剩下的糖霜','把果酱拢回来，戳破爱心'];o.sound.crust=['glass1','glass2','egg1'];}
  if(id==='yarn'){o.hint[2]='轻轻拖动，再松手';o.shape.height=.34;o.shape.relief=.23;}
  if(id==='pop'){o.shape.height=.135;o.shell.gloss=.015;o.shell.rough=.95;o.shell.bright=1.19;o.layers.perHit=5;o.layers.regions=28;o.layers.hold=.22}
- if(id==='clay'){o.layers.perHit=2;o.layers.hold=.37;o.shell.inner=[1,.60,.58];o.shell.gloss=.02;}
+ if(id==='clay'){o.layers.perHit=3;o.layers.hold=.37;o.shell.inner=[1,.60,.58];o.shell.gloss=.02;}
  if(id==='crystal'){o.shell.gloss=.41;o.shell.rough=.25;o.layers.perHit=4;o.layers.hold=.28;o.layers.regions=27;o.shell.inner=[.91,.74,1];}
+}
+// Apply the first tap separately from the hold and drag timers.
+for(const row of (Array.isArray(source)?source:source?[source]:[])){
+ const o=all[row.id];
+ if(o.layers && !o.layers.pressure && !o.layers.pull && Number.isFinite(row.firstDelay)){
+  o.layers.delay=Math.max(0,Math.min(.25,row.firstDelay));
+ }
 }
 window.ITEMS=all;window.ORDER=Object.keys(all);
 window.CURRENT=ORDER[0];

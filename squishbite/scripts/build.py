@@ -90,6 +90,10 @@ def build():
     notices=text(ROOT/'LICENSE')+'\n'+text(ROOT/'NOTICE')
     page=text(A/'template.html').replace('<!--CREDITS-->','<!--\n'+notices+'\n-->')
     page=page.replace('<!--STYLE-->','<style>'+css+'</style>').replace('<!--SCRIPTS-->',tags)
+    first=rows[0]
+    page=page.replace('data-skin="pop"', 'data-skin="'+first['id']+'"',1)
+    page=page.replace('id="number">06','id="number">'+names[first['id']],1)
+    page=page.replace('>美式波普<','>'+first['name'].replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')+'<')
     args.out.parent.mkdir(exist_ok=True,parents=True)
     args.out.write_bytes(page.encode('utf-8'))
     print(args.out,', '.join(r['id'] for r in rows),len(page.encode('utf-8')),'bytes')
