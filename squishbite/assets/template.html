@@ -30,11 +30,38 @@ nav button[aria-pressed="true"],#reset{background:var(--tone);color:white}
 [data-id="05"] button,[data-id="06"] button{border:2px solid var(--tone);border-radius:6px}
 [data-id="05"] nav button[aria-pressed="true"],[data-id="05"] #reset{background:#ce205c}
 @media(max-height:550px){#hint,#brand{display:none}nav button,button{font-size:12px;padding:5px 10px}header,footer{gap:6px}}
+
+#brand{display:inline-flex;align-items:center;gap:.4em;color:inherit;text-decoration:none;letter-spacing:1px;padding:.35em .8em}
+#brand:hover,#more:hover{text-decoration:underline}
+#brand span{opacity:.9;font-weight:600}
+#more{display:inline-flex;align-items:center;gap:.6em;font-size:14px;text-decoration:none;color:var(--tone);background:var(--paper);padding:.54em 1.15em;border-radius:40px;box-shadow:0 2px 0 #45172824}
+#more span{font-size:1.2em;line-height:1}
+#shareBox{background:#fffaf3;color:#482326;text-align:left;border:none;border-radius:22px;padding:22px;width:min(92vw,390px);box-shadow:0 10px 36px #3210264d}
+#shareBox::backdrop{background:#13082680}
+#shareBox h2{margin:0;font-size:20px}
+#shareBox p{font-size:13px;line-height:1.65;font-weight:500}
+#shareText{display:block;font:500 15px/1.55 system-ui;color:inherit;width:100%;border:1px solid #dccfc4;resize:vertical;background:white;padding:12px;border-radius:12px;user-select:text}
+#copy{background:#922940;color:white}
+#shareBox section{display:flex;justify-content:flex-end;gap:12px}
+#copyResult{min-height:1.6em}
+#controls button{padding:.62em 1em}
+@media(max-height:670px){header,footer{gap:6px}#controls button,#more{font-size:13px}#brand{font-size:11px;padding:2px}}
+@media(max-height:550px){#brand,#hint{display:none}#more{padding:.35em 1em}}
+@media(max-width:350px){#controls button{font-size:13px}nav{gap:5px}nav button{padding:.55em .6em}}
 </style></head>
 <body><main><div id="scene"></div>
-<header><div id="brand">SQUISHBITE · EMBER</div><h1 id="title"></h1></header>
+<header><a id="brand" target="_blank" rel="noopener noreferrer" aria-label="打开 SquishBite 官网">SquishBite.cc <span>· Ember ↗</span></a><h1 id="title"></h1></header>
 <canvas id="pad" width="640" height="640" aria-label="点按、拖动或按空格捏一捏" tabindex="0"></canvas>
-<footer><div id="hint" aria-live="polite"></div><div id="controls"><button id="mute">声音开</button><button id="reset">重捏</button></div><nav aria-label="切换画风"></nav></footer>
+<footer><div id="hint" aria-live="polite"></div><div id="controls"><button id="mute">声音开</button><button id="reset">重捏</button><button id="share" aria-haspopup="dialog">分享文案</button></div>
+<nav aria-label="切换画风"></nav>
+<a id="more" target="_blank" rel="noopener noreferrer">去官网探索更多捏捏 <span aria-hidden="true">↗</span></a></footer>
+<dialog id="shareBox" aria-labelledby="shareTitle">
+<h2 id="shareTitle">分享文案</h2>
+<p>链接打开 SquishBite 官网。想让朋友看到这份作品，请另附录屏或 HTML 文件。图片不会上传。</p>
+<textarea rows="5" id="shareText" aria-label="可编辑的分享文案" spellcheck="false"></textarea>
+<p id="copyResult" role="status"></p>
+<section><button id="closeBox">关闭</button><button id="copy">复制文案</button></section>
+</dialog>
 </main>
 <script>
 'use strict';
@@ -55,12 +82,35 @@ function clean(){
  touches.clear();chips.length=dents.length=0;
  if(ready){goo.clearRect(0,0,n,n);mask.clearRect(0,0,n,n);start()}
 }
+function official(entry){
+ const source=pack.custom?'remix':'skill';
+ const targets={'01':'mango','02':'star','03':'kitty','05':'rainbow','06':'boba'};
+ const treat=entry==='brand'?'berry':targets[style];
+ return 'https://squishbite.cc/?utm_source='+source+'&utm_campaign='+entry+'_'+style+'#'+treat
+}
+const box=get('shareBox'),msg=get('shareText'),result=get('copyResult');
+get('share').onclick=()=>{
+ const name=pack.custom?'捏捏':pack.name;
+ msg.value='我用 SquishBite 做了'+pack.rows[current].label+'风的'+name+'，开声音捏一下！\n去官网玩更多甜品捏捏 '+official('share');
+ result.textContent='';box.showModal()
+};
+get('closeBox').onclick=()=>box.close();
+get('copy').onclick=async()=>{
+ const text=msg.value;
+ try{
+  await navigator.clipboard.writeText(text);
+  result.textContent='已复制，可以粘贴到帖子里了。'
+ }catch{
+  msg.focus();msg.select();msg.setSelectionRange(0,text.length);
+  result.textContent='文案已选中，请长按复制或使用 Ctrl/Cmd + C。'
+ }
+};
 function select(i){
  const token=++serial;
  ready=false;clean();current=(i+pack.rows.length)%pack.rows.length;
  const row=pack.rows[current];style=row.id;pixel=style==='05';soft=['01','03'].includes(style);
  document.body.dataset.id=style;get('scene').style.backgroundImage=row.bg?'url('+row.bg+')':'';
- document.title=pack.name+' · '+row.label;get('title').textContent=row.label;get('brand').textContent='SquishBite · Ember  /  '+Array.from(pack.name).slice(0,16).join('');
+ document.title=pack.name+' · '+row.label;get('brand').href=official('brand');get('more').href=official('more');get('title').textContent=row.label;get('title').title=pack.name;
  get('hint').textContent='准备中…';
  Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===current)));
  const im=new Image();
@@ -79,7 +129,7 @@ function select(i){
   const s=n*.8/Math.max(r-l+1,b-t+1);
   texture.drawImage(im,n/2-(l+r+1)*s/2,n/2-(t+b+1)*s/2,iw*s,ih*s);
   base=texture.getImageData(0,0,n,n);source=texture.createImageData(n,n);
-  get('hint').textContent=soft?'按住揉一揉，松手看它鼓起来':'点破脆皮，沿着夹心慢慢划开';
+  get('hint').textContent=(pack.custom?Array.from(pack.name).slice(0,10).join('')+' · ':'')+(soft?'按住揉一揉，松手看它鼓起来':'点破脆皮，沿着夹心慢慢划开');
   ready=true;start()
  };
  im.src=row.pic
@@ -176,6 +226,7 @@ get('reset').onclick=clean;
 pack.rows.forEach((row,i)=>{let b=document.createElement('button');b.textContent=({'01':'黏土','02':'水晶','03':'毛毡','05':'像素','06':'波普'})[row.id];b.onclick=()=>select(i);nav.append(b)});
 if(pack.rows.length===1)nav.style.display='none';
 document.onkeydown=e=>{
+ if(box.open)return;
  if(e.key==='ArrowRight')select(current+1);
  if(e.key==='ArrowLeft')select(current-1);
  if(e.key.toLowerCase()==='r')clean();

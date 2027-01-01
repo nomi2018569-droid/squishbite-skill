@@ -1,5 +1,7 @@
 # SquishBite · 五种画风的捏捏乐
 
+**[直接试玩 SquishBite 的 20 款甜品 ↗](https://squishbite.cc/?utm_source=github&utm_campaign=readme#berry)** · [捏爆珍珠奶茶](https://squishbite.cc/?utm_source=github&utm_campaign=readme_boba#boba) · [试试芒果布丁](https://squishbite.cc/?utm_source=github&utm_campaign=readme_mango#mango)
+
 **Ember** 制作的互动捏捏生成工具。选一款草莓蛋糕，或换上自己画的角色，生成一个带音效的离线网页。用手指或鼠标按压、拖动，再点「重捏」来一遍。
 
 | 01 黏土 | 02 水晶 | 03 毛毡 | 05 像素 | 06 波普 |
@@ -41,12 +43,18 @@ python3 squishbite/scripts/build.py --style 02 --image "02=mango.png" --name "�
 
 图片决定物品的外观。脚本负责场景、互动和音效。若希望同一个角色有多种造型，请分别准备相应的图片。支持生图的 AI 也可以根据你的描述先制作图片。默认的五款草莓蛋糕已经内置。
 
+## 分享你的捏捏
+
+打开生成的网页，点 **分享文案**，预览、编辑并复制。发帖时附上录屏，朋友想玩同一份作品时，另发 HTML 文件。分享链接带朋友去 [SquishBite 官网](https://squishbite.cc/?utm_source=github&utm_campaign=readme_share#boba) 体验更多甜品。
+
+本地网页支持离线游玩，不上传图片，不记录操作。只有主动访问官网才需要联网。官方链接用固定参数区分入口和画风，不携带你的文件路径、图片或自定义名称。已发布的旧 HTML 不会自动更新，重新生成即可使用分享按钮。
+
 ## 二创和署名
 
 欢迎修改代码、替换素材、录制视频和分享二创。代码使用 [MIT 许可](LICENSE)，允许商用。分发本软件的副本或实质性部分时，请保留相应版权与许可声明。模板已把这些声明写入生成的 HTML 中。
 
 - SquishBite 公开版 © 2026 Ember。示例插图和两个场景背景由 AI 生成。
 - 随附音效来自 [小黑AGI 的脆皮捏捏乐](https://github.com/xiaoheibro/cuipi-nienie-skill)，详见 [NOTICE](squishbite/NOTICE)。
-- 分享演示视频时，欢迎标注「SquishBite by Ember」并附上本项目链接。
+- 分享演示视频时，欢迎标注「SquishBite by Ember」并附上[官网试玩链接](https://squishbite.cc/?utm_source=remix&utm_campaign=credit#berry)。
 
 [查看制作说明](squishbite/SKILL.md)

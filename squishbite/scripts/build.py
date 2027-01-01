@@ -52,7 +52,7 @@ def build():
         rows.append(dict(id=k,label=STYLES[k],pic=data(custom.get(k,A/(k+'.webp'))),
                          bg=data(A/(back+'.webp'),False) if back else None))
     sounds={x.stem:data(x) for x in sorted(A.glob('*.mp3'))}
-    bundle=dict(rows=rows,color=args.color,sounds=sounds,name=args.name or ('我的捏捏' if custom else '草莓蛋糕'))
+    bundle=dict(custom=bool(custom),rows=rows,color=args.color,sounds=sounds,name=args.name or ('我的捏捏' if custom else '草莓蛋糕'))
     payload=json.dumps(bundle,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c').replace('>',r'\u003e')
     page=(A/'template.html').read_text(encoding='utf8')
     notices='\n'.join((ROOT/k).read_text(encoding='utf8') for k in ['LICENSE','NOTICE'])
