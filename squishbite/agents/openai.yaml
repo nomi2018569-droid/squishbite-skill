@@ -1,0 +1,13 @@
+interface:
+  display_name: SquishBite 五种画风捏捏
+  short_description: 用黏土、水晶、毛毡、像素或波普画风生成带音效的离线互动捏捏网页
+  default_prompt: 用 $squishbite 做一个水晶风格的草莓蛋糕捏捏，导出可以离线玩的 HTML。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--CREDITS-->
+<title>SquishBite</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{--tone:#9b3c38;--paper:#fff8e8;background:#fff1d7;color:var(--tone);margin:0;font:600 15px/1.4 system-ui,"PingFang SC",sans-serif;user-select:none;overflow:hidden}
+main{isolation:isolate;position:relative;margin:auto;height:100vh;height:100dvh;max-width:650px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;text-align:center;padding:max(env(safe-area-inset-top),3vh) 10px max(env(safe-area-inset-bottom),3vh)}
+#scene{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;overflow:hidden}
+body[data-id="01"] #scene{background:repeating-linear-gradient(0deg,#ffb84636 0 32px,transparent 32px 64px),repeating-linear-gradient(90deg,#ffb84636 0 32px,transparent 32px 64px)}
+body[data-id="02"]{--tone:#51438c;--paper:#fffaff;background:linear-gradient(140deg,#bab6ff,#cdf9ff 34%,#ffdcf4 67%,#bbdaff)}
+body[data-id="03"]{--tone:#633f32;background:#989975}
+body[data-id="05"]{--tone:#36236c;background:#0c0954}
+body[data-id="06"]{--tone:#101010;background:#1fd4fb}
+body[data-id="06"] #scene{background:radial-gradient(#058cbfb3 13%,transparent 15%) 0 0/12px 12px}
+body[data-id="06"] #scene:after{content:"";position:absolute;background:#ffea00;width:108%;aspect-ratio:1;top:48%;left:50%;transform:translate(-50%,-50%);clip-path:polygon(50% 0,55% 21%,70% 3%,66% 24%,87% 13%,77% 34%,100% 32%,80% 44%,100% 55%,79% 56%,99% 76%,69% 66%,81% 96%,56% 75%,48% 100%,39% 76%,19% 92%,27% 66%,1% 74%,19% 54%,0 44%,21% 39%,1% 22%,30% 28%,23% 1%,42% 24%)}
+button{color:var(--tone);background:var(--paper);border:0;font:inherit;font-weight:800;padding:.65em 1.15em;box-shadow:0 3px 0 #47192333;border-radius:2em;cursor:pointer}
+button:active{transform:translateY(2px)}
+header,footer{display:grid;justify-items:center;gap:clamp(6px,1.5vh,14px)}
+#brand{font-size:12px;letter-spacing:2px;font-weight:900}h1{font-size:clamp(23px,4.8vh,38px);margin:0;line-height:1.2}
+body:is([data-id="03"],[data-id="05"]) header{color:white;text-shadow:0 2px 4px #290d36}
+#pad{width:min(100%,57vh,560px);max-height:100%;height:auto;aspect-ratio:1;justify-self:center;object-fit:contain;touch-action:none;cursor:grab;filter:drop-shadow(5px 15px 11px #65233940)}
+#pad:active{cursor:grabbing}
+[data-id="06"] #pad{filter:drop-shadow(6px 7px #151515)}
+#hint{background:#fffaf1e8;border-radius:18px;padding:.35em 1em;font-size:13px}
+#controls,nav{display:flex;justify-content:center;gap:8px}
+nav button{font-size:clamp(12px,3.3vw,15px);padding:.6em .77em}
+nav button[aria-pressed="true"],#reset{background:var(--tone);color:white}
+[data-id="05"] button,[data-id="06"] button{border:2px solid var(--tone);border-radius:6px}
+[data-id="05"] nav button[aria-pressed="true"],[data-id="05"] #reset{background:#ce205c}
+@media(max-height:550px){#hint,#brand{display:none}nav button,button{font-size:12px;padding:5px 10px}header,footer{gap:6px}}
+</style></head>
+<body><main><div id="scene"></div>
+<header><div id="brand">SQUISHBITE · EMBER</div><h1 id="title"></h1></header>
+<canvas id="pad" width="640" height="640" aria-label="点按、拖动或按空格捏一捏" tabindex="0"></canvas>
+<footer><div id="hint" aria-live="polite"></div><div id="controls"><button id="mute">声音开</button><button id="reset">重捏</button></div><nav aria-label="切换画风"></nav></footer>
+</main>
+<script>
+'use strict';
+const pack=/*DATA*/null;
+const get=id=>document.getElementById(id),pad=get('pad'),c=pad.getContext('2d'),nav=document.querySelector('nav');
+const touches=new Map(),dents=[],chips=[],sounds={};
+let current=0,base,source,mask,goo,texture,n,soft,pixel,frame,stamp=0,muted=false,serial=0,style,ready=false;
+function layer(w){let el=document.createElement('canvas');el.width=el.height=w;return el.getContext('2d',{willReadFrequently:true})}
+function sound(key){
+ if(muted||!pack.sounds[key]||typeof Audio==='undefined')return;
+ const a=sounds[key]||(sounds[key]=new Audio(pack.sounds[key]));
+ try{a.volume=.53;a.currentTime=0;a.play().catch(()=>{})}catch{}
+}
+function start(){
+ if(!frame&&ready)frame=requestAnimationFrame(draw)
+}
+function clean(){
+ touches.clear();chips.length=dents.length=0;
+ if(ready){goo.clearRect(0,0,n,n);mask.clearRect(0,0,n,n);start()}
+}
+function select(i){
+ const token=++serial;
+ ready=false;clean();current=(i+pack.rows.length)%pack.rows.length;
+ const row=pack.rows[current];style=row.id;pixel=style==='05';soft=['01','03'].includes(style);
+ document.body.dataset.id=style;get('scene').style.backgroundImage=row.bg?'url('+row.bg+')':'';
+ document.title=pack.name+' · '+row.label;get('title').textContent=row.label;get('brand').textContent='SquishBite · Ember  /  '+Array.from(pack.name).slice(0,16).join('');
+ get('hint').textContent='准备中…';
+ Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===current)));
+ const im=new Image();
+ im.onerror=()=>{if(token===serial)get('hint').textContent='图片未能载入，请检查文件'};
+ im.onload=()=>{
+  if(token!==serial)return;
+  n=pixel?156:540;texture=layer(n);mask=layer(n);goo=layer(n);
+  const scan=layer(220),scale=220/Math.max(im.width,im.height),iw=im.width*scale,ih=im.height*scale;
+  scan.drawImage(im,0,0,iw,ih);
+  const a=scan.getImageData(0,0,220,220).data;
+  let l=220,r=0,t=220,b=0;
+  for(let j=0;j<220*220;j++)if(a[j*4+3]>100){
+   const x=j%220,y=j/220|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+  }
+  if(r<=l||b<=t){im.onerror();return}
+  const s=n*.8/Math.max(r-l+1,b-t+1);
+  texture.drawImage(im,n/2-(l+r+1)*s/2,n/2-(t+b+1)*s/2,iw*s,ih*s);
+  base=texture.getImageData(0,0,n,n);source=texture.createImageData(n,n);
+  get('hint').textContent=soft?'按住揉一揉，松手看它鼓起来':'点破脆皮，沿着夹心慢慢划开';
+  ready=true;start()
+ };
+ im.src=row.pic
+}
+function press(x,y,first){
+ if(!ready||x<0||y<0||x>=1||y>=1||base.data[4*((y*n|0)*n+(x*n|0))+3]<36)return false;
+ if(soft){
+  dents.push({x,y,a:.6});if(dents.length>4)dents.shift()
+ }else{
+  const radius=pixel?.114:style==='06'?.128:.098;
+  mask.fillStyle='#fff';mask.beginPath();
+  for(let j=0;j<19;j++){
+   const ang=2*Math.PI*j/19,len=radius*(.67+.53*Math.random());
+   let a=n*(x+Math.cos(ang)*len),b=n*(y+Math.sin(ang)*len);
+   if(pixel){a=Math.round(a/5)*5;b=Math.round(b/5)*5}
+   mask.lineTo(a,b)
+  }
+  mask.closePath();mask.fill();
+  const g=goo.createRadialGradient(x*n,y*n,0,x*n,y*n,n*radius*1.25);
+  g.addColorStop(0,pack.color);g.addColorStop(.53,pack.color);g.addColorStop(.82,'#ffdfec');g.addColorStop(1,pack.color);
+  goo.fillStyle=g;goo.fillRect((x-.2)*n,(y-.2)*n,.4*n,.4*n);
+  goo.fillStyle='#fff9';goo.beginPath();goo.ellipse((x-.032)*n,(y-.026)*n,n*.022,n*.009,-.58,0,7);goo.fill()
+ }
+ if(first||!soft)for(let j=0;j<(soft?3:10);j++){
+  const ang=Math.random()*Math.PI*2,d=.15+Math.random()*.23;
+  chips.push({x,y,u:Math.cos(ang)*d,v:Math.sin(ang)*d-.18,age:0,k:j,roll:ang})
+ }
+ if(first)sound(({'01':'wafer2','02':'glass1','03':'press','05':'spark','06':'egg2'})[style]);
+ else if(!soft&&Math.random()<.35)sound('wet1');
+ start();return true
+}
+function draw(now){
+ frame=0;if(!ready)return;
+ const dt=Math.min(.05,(now-stamp)/1000||.017);stamp=now;
+ const raw=base.data,out=source.data;out.set(raw);
+ for(let i=dents.length-1;i>=0;i--){
+  const p=dents[i];p.a*=Math.exp(-dt*(style==='03'?3.5:6.5));if(p.a<.01)dents.splice(i,1)
+ }
+ for(const p of touches.values())p.a+=(1-p.a)*(1-Math.exp(-dt*14));
+ for(const p of [...dents,...touches.values()]){
+  const size=n*(soft?.24:.133),cx=p.x*n,cy=p.y*n;
+  for(let y=Math.max(0,cy-size|0);y<Math.min(n,cy+size);y++)
+   for(let x=Math.max(0,cx-size|0);x<Math.min(n,cx+size);x++){
+    let u=(x-cx)/size,v=(y-cy)/size,q=1-u*u-v*v;
+    if(q<=0)continue;
+    const h=p.a*q*q,px=Math.round(x+u*h*size*.49),py=Math.round(y+(v*.43-.16)*h*size);
+    if(px<0||px>=n||py<0||py>=n)continue;
+    let index=4*(y*n+x),from=4*(py*n+px),light=1-.27*h+.54*(v+u)*h;
+    for(let z=0;z<3;z++)out[index+z]=raw[from+z]*light;
+    out[index+3]=raw[from+3]
+   }
+ }
+ texture.putImageData(source,0,0);
+ if(!soft){
+  const cover=mask.canvas;
+  texture.save();texture.globalCompositeOperation='source-atop';
+  goo.save();goo.globalCompositeOperation='destination-in';goo.drawImage(cover,0,0);goo.restore();
+  texture.drawImage(goo.canvas,0,0);texture.restore()
+ }
+ c.clearRect(0,0,640,640);c.imageSmoothingEnabled=!pixel;
+ c.drawImage(texture.canvas,0,0,640,640);
+ for(let j=chips.length-1;j>=0;j--){
+  const b=chips[j];b.age+=dt;if(b.age>.66){chips.splice(j,1);continue}
+  b.x+=b.u*dt;b.y+=b.v*dt;b.v+=dt*(soft?.04:1.07);
+  c.save();c.translate(640*b.x,640*b.y);c.rotate(pixel?0:b.roll+b.age*4);
+  c.globalAlpha=Math.min(1,(.66-b.age)*4);
+  c.fillStyle=style==='02'?['#e7faff','#f3b2f8','#fffbce'][b.k%3]:['#ff4969','#fff7da','#ffcd43'][b.k%3];
+  if(pixel||soft){
+   ['01010','11111','01110','00100'].forEach((row,y)=>{for(let x=0;x<5;x++)if(row[x]==='1')c.fillRect(x*4-10,y*4-8,4,4)})
+  }else{c.beginPath();c.moveTo(-6,-12);c.lineTo(10,1);c.lineTo(-2,11);c.closePath();c.fill();c.strokeStyle=style==='06'?'#231223':'#fff';c.lineWidth=2;c.stroke()}
+  c.restore()
+ }
+ if(chips.length||dents.length||[...touches.values()].some(p=>p.a<.999))start()
+}
+function pointer(e,first){
+ const box=pad.getBoundingClientRect(),side=Math.min(box.width,box.height);
+ const x=.5+(e.clientX-box.left-box.width/2)/side,y=.5+(e.clientY-box.top-box.height/2)/side;
+ let p=touches.get(e.pointerId);
+ if(first){
+  if(!press(x,y,true))return;
+  touches.set(e.pointerId,{x,y,a:.19});pad.setPointerCapture(e.pointerId)
+ }else if(p&&Math.hypot(p.x-x,p.y-y)>(soft?.025:.052)&&press(x,y,false)){
+  p.x=x;p.y=y;start()
+ }
+}
+function release(e){
+ const p=touches.get(e.pointerId);if(!p)return;
+ touches.delete(e.pointerId);dents.push(p);if(soft)sound('breath');start()
+}
+pad.onpointerdown=e=>pointer(e,true);pad.onpointermove=e=>pointer(e,false);
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=release;
+get('mute').onclick=()=>{muted=!muted;get('mute').textContent=muted?'声音关':'声音开';if(muted)Object.values(sounds).forEach(a=>a.pause())};
+get('reset').onclick=clean;
+pack.rows.forEach((row,i)=>{let b=document.createElement('button');b.textContent=({'01':'黏土','02':'水晶','03':'毛毡','05':'像素','06':'波普'})[row.id];b.onclick=()=>select(i);nav.append(b)});
+if(pack.rows.length===1)nav.style.display='none';
+document.onkeydown=e=>{
+ if(e.key==='ArrowRight')select(current+1);
+ if(e.key==='ArrowLeft')select(current-1);
+ if(e.key.toLowerCase()==='r')clean();
+ if(e.key===' '&&e.target===pad){e.preventDefault();press(.5,.5,true)}
+};
+select(0);
+</script></body></html>
