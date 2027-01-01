@@ -1,8 +1,11 @@
 SquishBite · Ember
-The five included art examples and two backgrounds are AI-generated.
-The bundled sound effects are from 小黑AGI / cuipi-nienie-skill
+Five original AI-generated toy examples and two AI-generated backgrounds.
+Ember adapted the renderer, added the pixel and knit displays, themed scenes,
+interaction tuning, packaging and sharing controls.
+The physics engine, rendering base, audio, support textures and related modules
+are adapted from 小黑AGI / cuipi-nienie-skill.
 https://github.com/xiaoheibro/cuipi-nienie-skill
-The original license for those sound effects follows.
+Upstream license follows.
 
 MIT License
 

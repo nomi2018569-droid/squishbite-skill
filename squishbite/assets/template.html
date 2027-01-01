@@ -1,236 +1,114 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <!--CREDITS-->
-<title>SquishBite</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{--tone:#9b3c38;--paper:#fff8e8;background:#fff1d7;color:var(--tone);margin:0;font:600 15px/1.4 system-ui,"PingFang SC",sans-serif;user-select:none;overflow:hidden}
-main{isolation:isolate;position:relative;margin:auto;height:100vh;height:100dvh;max-width:650px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;text-align:center;padding:max(env(safe-area-inset-top),3vh) 10px max(env(safe-area-inset-bottom),3vh)}
-#scene{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;overflow:hidden}
-body[data-id="01"] #scene{background:repeating-linear-gradient(0deg,#ffb84636 0 32px,transparent 32px 64px),repeating-linear-gradient(90deg,#ffb84636 0 32px,transparent 32px 64px)}
-body[data-id="02"]{--tone:#51438c;--paper:#fffaff;background:linear-gradient(140deg,#bab6ff,#cdf9ff 34%,#ffdcf4 67%,#bbdaff)}
-body[data-id="03"]{--tone:#633f32;background:#989975}
-body[data-id="05"]{--tone:#36236c;background:#0c0954}
-body[data-id="06"]{--tone:#101010;background:#1fd4fb}
-body[data-id="06"] #scene{background:radial-gradient(#058cbfb3 13%,transparent 15%) 0 0/12px 12px}
-body[data-id="06"] #scene:after{content:"";position:absolute;background:#ffea00;width:108%;aspect-ratio:1;top:48%;left:50%;transform:translate(-50%,-50%);clip-path:polygon(50% 0,55% 21%,70% 3%,66% 24%,87% 13%,77% 34%,100% 32%,80% 44%,100% 55%,79% 56%,99% 76%,69% 66%,81% 96%,56% 75%,48% 100%,39% 76%,19% 92%,27% 66%,1% 74%,19% 54%,0 44%,21% 39%,1% 22%,30% 28%,23% 1%,42% 24%)}
-button{color:var(--tone);background:var(--paper);border:0;font:inherit;font-weight:800;padding:.65em 1.15em;box-shadow:0 3px 0 #47192333;border-radius:2em;cursor:pointer}
-button:active{transform:translateY(2px)}
-header,footer{display:grid;justify-items:center;gap:clamp(6px,1.5vh,14px)}
-#brand{font-size:12px;letter-spacing:2px;font-weight:900}h1{font-size:clamp(23px,4.8vh,38px);margin:0;line-height:1.2}
-body:is([data-id="03"],[data-id="05"]) header{color:white;text-shadow:0 2px 4px #290d36}
-#pad{width:min(100%,57vh,560px);max-height:100%;height:auto;aspect-ratio:1;justify-self:center;object-fit:contain;touch-action:none;cursor:grab;filter:drop-shadow(5px 15px 11px #65233940)}
-#pad:active{cursor:grabbing}
-[data-id="06"] #pad{filter:drop-shadow(6px 7px #151515)}
-#hint{background:#fffaf1e8;border-radius:18px;padding:.35em 1em;font-size:13px}
-#controls,nav{display:flex;justify-content:center;gap:8px}
-nav button{font-size:clamp(12px,3.3vw,15px);padding:.6em .77em}
-nav button[aria-pressed="true"],#reset{background:var(--tone);color:white}
-[data-id="05"] button,[data-id="06"] button{border:2px solid var(--tone);border-radius:6px}
-[data-id="05"] nav button[aria-pressed="true"],[data-id="05"] #reset{background:#ce205c}
-@media(max-height:550px){#hint,#brand{display:none}nav button,button{font-size:12px;padding:5px 10px}header,footer{gap:6px}}
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#100e52">
+<title>像素乐园</title>
+<!--STYLE-->
+</head>
+<body data-skin="pixel">
+<div id="decor" aria-hidden="true"></div>
 
-#brand{display:inline-flex;align-items:center;gap:.4em;color:inherit;text-decoration:none;letter-spacing:1px;padding:.35em .8em}
-#brand:hover,#more:hover{text-decoration:underline}
-#brand span{opacity:.9;font-weight:600}
-#more{display:inline-flex;align-items:center;gap:.6em;font-size:14px;text-decoration:none;color:var(--tone);background:var(--paper);padding:.54em 1.15em;border-radius:40px;box-shadow:0 2px 0 #45172824}
-#more span{font-size:1.2em;line-height:1}
-#shareBox{background:#fffaf3;color:#482326;text-align:left;border:none;border-radius:22px;padding:22px;width:min(92vw,390px);box-shadow:0 10px 36px #3210264d}
-#shareBox::backdrop{background:#13082680}
-#shareBox h2{margin:0;font-size:20px}
-#shareBox p{font-size:13px;line-height:1.65;font-weight:500}
-#shareText{display:block;font:500 15px/1.55 system-ui;color:inherit;width:100%;border:1px solid #dccfc4;resize:vertical;background:white;padding:12px;border-radius:12px;user-select:text}
-#copy{background:#922940;color:white}
-#shareBox section{display:flex;justify-content:flex-end;gap:12px}
-#copyResult{min-height:1.6em}
-#controls button{padding:.62em 1em}
-@media(max-height:670px){header,footer{gap:6px}#controls button,#more{font-size:13px}#brand{font-size:11px;padding:2px}}
-@media(max-height:550px){#brand,#hint{display:none}#more{padding:.35em 1em}}
-@media(max-width:350px){#controls button{font-size:13px}nav{gap:5px}nav button{padding:.55em .6em}}
-</style></head>
-<body><main><div id="scene"></div>
-<header><a id="brand" target="_blank" rel="noopener noreferrer" aria-label="打开 SquishBite 官网">SquishBite.cc <span>· Ember ↗</span></a><h1 id="title"></h1></header>
-<canvas id="pad" width="640" height="640" aria-label="点按、拖动或按空格捏一捏" tabindex="0"></canvas>
-<footer><div id="hint" aria-live="polite"></div><div id="controls"><button id="mute">声音开</button><button id="reset">重捏</button><button id="share" aria-haspopup="dialog">分享文案</button></div>
-<nav aria-label="切换画风"></nav>
-<a id="more" target="_blank" rel="noopener noreferrer">去官网探索更多捏捏 <span aria-hidden="true">↗</span></a></footer>
-<dialog id="shareBox" aria-labelledby="shareTitle">
-<h2 id="shareTitle">分享文案</h2>
-<p>链接打开 SquishBite 官网。想让朋友看到这份作品，请另附录屏或 HTML 文件。图片不会上传。</p>
-<textarea rows="5" id="shareText" aria-label="可编辑的分享文案" spellcheck="false"></textarea>
-<p id="copyResult" role="status"></p>
-<section><button id="closeBox">关闭</button><button id="copy">复制文案</button></section>
-</dialog>
+<main>
+ <header>
+<div id="number">05</div>
+<div id="brand"><a id="brandLink" target="_blank" rel="noopener noreferrer">SquishBite.cc · Ember ↗</a></div>
+   <div class="eyebrow"><i></i><span id="feel">像素乐园</span><i></i></div>
+   <h1 id="title">像素乐园</h1>
+   <div id="layers" aria-label="当前动作"><span><i></i>轻点</span><b></b><span><i></i>按住</span><b></b><span><i></i>揉一揉</span></div>
+   <button id="book" hidden>图鉴</button><button id="buzz" aria-pressed="true" hidden>震动</button>
+    <button id="mute" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+</header>
+ <section id="pad" aria-label="用手指点、按、揉"><canvas id="c"></canvas><canvas id="fresh"></canvas>
+   <div id="status"><strong id="message">正在准备捏捏…</strong><button id="retry" hidden>再试一次</button></div>
+   <div id="cheer" role="status" hidden></div>
+ </section>
+ <footer>
+  <p id="tip">轻点，再按住揉一揉</p>
+  <div class="actions">
+   <a id="more" target="_blank" rel="noopener noreferrer">玩更多 ↗</a>
+   <button id="prev" aria-label="上一款"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button id="reset" disabled><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></svg><strong>重捏</strong></button>
+   <button id="next" aria-label="下一款"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="share">分享文案</button>
+  </div>
+ <div id="tabs"></div></footer>
 </main>
-<script>
-'use strict';
-const pack=/*DATA*/null;
-const get=id=>document.getElementById(id),pad=get('pad'),c=pad.getContext('2d'),nav=document.querySelector('nav');
-const touches=new Map(),dents=[],chips=[],sounds={};
-let current=0,base,source,mask,goo,texture,n,soft,pixel,frame,stamp=0,muted=false,serial=0,style,ready=false;
-function layer(w){let el=document.createElement('canvas');el.width=el.height=w;return el.getContext('2d',{willReadFrequently:true})}
-function sound(key){
- if(muted||!pack.sounds[key]||typeof Audio==='undefined')return;
- const a=sounds[key]||(sounds[key]=new Audio(pack.sounds[key]));
- try{a.volume=.53;a.currentTime=0;a.play().catch(()=>{})}catch{}
-}
-function start(){
- if(!frame&&ready)frame=requestAnimationFrame(draw)
-}
-function clean(){
- touches.clear();chips.length=dents.length=0;
- if(ready){goo.clearRect(0,0,n,n);mask.clearRect(0,0,n,n);start()}
-}
-function official(entry){
- const source=pack.custom?'remix':'skill';
- const targets={'01':'mango','02':'star','03':'kitty','05':'rainbow','06':'boba'};
- const treat=entry==='brand'?'berry':targets[style];
- return 'https://squishbite.cc/?utm_source='+source+'&utm_campaign='+entry+'_'+style+'#'+treat
-}
-const box=get('shareBox'),msg=get('shareText'),result=get('copyResult');
-get('share').onclick=()=>{
- const name=pack.custom?'捏捏':pack.name;
- msg.value='我用 SquishBite 做了'+pack.rows[current].label+'风的'+name+'，开声音捏一下！\n去官网玩更多甜品捏捏 '+official('share');
- result.textContent='';box.showModal()
-};
-get('closeBox').onclick=()=>box.close();
-get('copy').onclick=async()=>{
- const text=msg.value;
- try{
-  await navigator.clipboard.writeText(text);
-  result.textContent='已复制，可以粘贴到帖子里了。'
- }catch{
-  msg.focus();msg.select();msg.setSelectionRange(0,text.length);
-  result.textContent='文案已选中，请长按复制或使用 Ctrl/Cmd + C。'
+<section id="album" hidden><div class="sheet"><div class="top"><h2>捏捏图鉴</h2><button id="close">返回</button></div><p id="progress"></p><div id="cards"></div></div></section>
+<dialog id="shareBox">
+ <h2>分享文案</h2>
+ <textarea id="shareText" rows="5" aria-label="分享文案"></textarea>
+ <p>链接指向官网甜品。分享这份作品，请另附 HTML 或录屏。</p>
+ <span id="copied" role="status"></span>
+ <div><button id="closeShare">关闭文案</button><button id="copy">复制文案</button></div>
+</dialog>
+<!--SCRIPTS-->
+<script>(()=>{
+ const $=id=>document.getElementById(id);
+ const tabs=$('tabs'),dialog=$('shareBox'),msg=$('shareText');
+ const targets={clay:'mango',crystal:'star',yarn:'kitty',pixel:'rainbow',pop:'boba'};
+ function official(entry,id){
+   return 'https://squishbite.cc/?utm_source='+(SB.custom?'remix':'skill')+
+     '&utm_campaign='+entry+'_'+SB.ids[id]+'#'+(entry==='brand'?'berry':targets[id])
  }
-};
-function select(i){
- const token=++serial;
- ready=false;clean();current=(i+pack.rows.length)%pack.rows.length;
- const row=pack.rows[current];style=row.id;pixel=style==='05';soft=['01','03'].includes(style);
- document.body.dataset.id=style;get('scene').style.backgroundImage=row.bg?'url('+row.bg+')':'';
- document.title=pack.name+' · '+row.label;get('brand').href=official('brand');get('more').href=official('more');get('title').textContent=row.label;get('title').title=pack.name;
- get('hint').textContent='准备中…';
- Array.from(nav.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===current)));
- const im=new Image();
- im.onerror=()=>{if(token===serial)get('hint').textContent='图片未能载入，请检查文件'};
- im.onload=()=>{
-  if(token!==serial)return;
-  n=pixel?156:540;texture=layer(n);mask=layer(n);goo=layer(n);
-  const scan=layer(220),scale=220/Math.max(im.width,im.height),iw=im.width*scale,ih=im.height*scale;
-  scan.drawImage(im,0,0,iw,ih);
-  const a=scan.getImageData(0,0,220,220).data;
-  let l=220,r=0,t=220,b=0;
-  for(let j=0;j<220*220;j++)if(a[j*4+3]>100){
-   const x=j%220,y=j/220|0;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
-  }
-  if(r<=l||b<=t){im.onerror();return}
-  const s=n*.8/Math.max(r-l+1,b-t+1);
-  texture.drawImage(im,n/2-(l+r+1)*s/2,n/2-(t+b+1)*s/2,iw*s,ih*s);
-  base=texture.getImageData(0,0,n,n);source=texture.createImageData(n,n);
-  get('hint').textContent=(pack.custom?Array.from(pack.name).slice(0,10).join('')+' · ':'')+(soft?'按住揉一揉，松手看它鼓起来':'点破脆皮，沿着夹心慢慢划开');
-  ready=true;start()
+ $('share').onclick=()=>{
+   const id=Toy.current;if(!id)return;
+   msg.value='我用 SquishBite 做了'+ITEMS[id].name+'风的'+(SB.custom?'捏捏':SB.name)+'，开声音捏一下！\n去官网玩更多甜品 '+official('share',id);
+   $('copied').textContent='';dialog.showModal()
  };
- im.src=row.pic
-}
-function press(x,y,first){
- if(!ready||x<0||y<0||x>=1||y>=1||base.data[4*((y*n|0)*n+(x*n|0))+3]<36)return false;
- if(soft){
-  dents.push({x,y,a:.6});if(dents.length>4)dents.shift()
- }else{
-  const radius=pixel?.114:style==='06'?.128:.098;
-  mask.fillStyle='#fff';mask.beginPath();
-  for(let j=0;j<19;j++){
-   const ang=2*Math.PI*j/19,len=radius*(.67+.53*Math.random());
-   let a=n*(x+Math.cos(ang)*len),b=n*(y+Math.sin(ang)*len);
-   if(pixel){a=Math.round(a/5)*5;b=Math.round(b/5)*5}
-   mask.lineTo(a,b)
-  }
-  mask.closePath();mask.fill();
-  const g=goo.createRadialGradient(x*n,y*n,0,x*n,y*n,n*radius*1.25);
-  g.addColorStop(0,pack.color);g.addColorStop(.53,pack.color);g.addColorStop(.82,'#ffdfec');g.addColorStop(1,pack.color);
-  goo.fillStyle=g;goo.fillRect((x-.2)*n,(y-.2)*n,.4*n,.4*n);
-  goo.fillStyle='#fff9';goo.beginPath();goo.ellipse((x-.032)*n,(y-.026)*n,n*.022,n*.009,-.58,0,7);goo.fill()
- }
- if(first||!soft)for(let j=0;j<(soft?3:10);j++){
-  const ang=Math.random()*Math.PI*2,d=.15+Math.random()*.23;
-  chips.push({x,y,u:Math.cos(ang)*d,v:Math.sin(ang)*d-.18,age:0,k:j,roll:ang})
- }
- if(first)sound(({'01':'wafer2','02':'glass1','03':'press','05':'spark','06':'egg2'})[style]);
- else if(!soft&&Math.random()<.35)sound('wet1');
- start();return true
-}
-function draw(now){
- frame=0;if(!ready)return;
- const dt=Math.min(.05,(now-stamp)/1000||.017);stamp=now;
- const raw=base.data,out=source.data;out.set(raw);
- for(let i=dents.length-1;i>=0;i--){
-  const p=dents[i];p.a*=Math.exp(-dt*(style==='03'?3.5:6.5));if(p.a<.01)dents.splice(i,1)
- }
- for(const p of touches.values())p.a+=(1-p.a)*(1-Math.exp(-dt*14));
- for(const p of [...dents,...touches.values()]){
-  const size=n*(soft?.24:.133),cx=p.x*n,cy=p.y*n;
-  for(let y=Math.max(0,cy-size|0);y<Math.min(n,cy+size);y++)
-   for(let x=Math.max(0,cx-size|0);x<Math.min(n,cx+size);x++){
-    let u=(x-cx)/size,v=(y-cy)/size,q=1-u*u-v*v;
-    if(q<=0)continue;
-    const h=p.a*q*q,px=Math.round(x+u*h*size*.49),py=Math.round(y+(v*.43-.16)*h*size);
-    if(px<0||px>=n||py<0||py>=n)continue;
-    let index=4*(y*n+x),from=4*(py*n+px),light=1-.27*h+.54*(v+u)*h;
-    for(let z=0;z<3;z++)out[index+z]=raw[from+z]*light;
-    out[index+3]=raw[from+3]
+ $('closeShare').onclick=()=>dialog.close();
+ $('copy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(msg.value);$('copied').textContent='已复制'}
+   catch{msg.focus();msg.select();msg.setSelectionRange(0,msg.value.length);$('copied').textContent='已选中，长按或按 Ctrl/Cmd + C 复制'}
+ };
+ if(ORDER.length===1){tabs.hidden=true;$('prev').hidden=true}
+
+ ORDER.forEach((k,i)=>{let b=document.createElement('button');b.textContent=ITEMS[k].name;b.onclick=()=>{if(Toy.current!==k)Toy.select(k)};tabs.append(b)});
+ $('prev').onclick=()=>Toy.select(ORDER[(ORDER.indexOf(Toy.current)+ORDER.length-1)%ORDER.length]);
+ document.addEventListener('keydown',e=>{if(dialog.open||!Toy.current)return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click();if(e.key.toLowerCase()==='r')Toy.reset()});
+ window.skinChange=id=>{
+   document.body.dataset.skin=id;
+   $('brandLink').href=official('brand',id);$('more').href=official('more',id);
+   document.title=SB.name+' · '+ITEMS[id].name;
+   if(SB.custom)$('title').textContent=Array.from(SB.name).slice(0,8).join('');
+   $('number').innerText=SB.ids[id];
+   [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',ORDER[i]===id));
+   $(id==='pixel'||id==='yarn'?'fresh':'c').animate?.([{opacity:.4,transform:'scale(.9)'},{opacity:1,transform:'scale(1.018)',offset:.75},{opacity:1,transform:'none'}],{duration:265});
+   $('decor').innerHTML='';
+   const create=(cls,x,y,w,rot)=>{
+    const d=document.createElement('div');d.className=cls;
+    d.style.cssText='left:calc(50% + '+x+'em);top:'+y+'%;width:'+w+'em;transform:translate(-50%,-50%) rotate('+rot+'deg)';
+    $('decor').append(d);return d
+   };
+   if(id==='clay'){
+     for(const [x,y,w,r] of [[-33,26,10,-15],[36,67,9,16],[41,31,5,-8],[-61,66,7,12],[56,18,8,-5],[-76,32,15,8],[79,56,14,23],[-38,71,4,22]]){
+       const f=create('flower',x,y,w,r);
+       for(let j=0;j<6;j++){let p=document.createElement('i');p.style.transform='rotate('+60*j+'deg)';f.append(p)}
+     }
    }
- }
- texture.putImageData(source,0,0);
- if(!soft){
-  const cover=mask.canvas;
-  texture.save();texture.globalCompositeOperation='source-atop';
-  goo.save();goo.globalCompositeOperation='destination-in';goo.drawImage(cover,0,0);goo.restore();
-  texture.drawImage(goo.canvas,0,0);texture.restore()
- }
- c.clearRect(0,0,640,640);c.imageSmoothingEnabled=!pixel;
- c.drawImage(texture.canvas,0,0,640,640);
- for(let j=chips.length-1;j>=0;j--){
-  const b=chips[j];b.age+=dt;if(b.age>.66){chips.splice(j,1);continue}
-  b.x+=b.u*dt;b.y+=b.v*dt;b.v+=dt*(soft?.04:1.07);
-  c.save();c.translate(640*b.x,640*b.y);c.rotate(pixel?0:b.roll+b.age*4);
-  c.globalAlpha=Math.min(1,(.66-b.age)*4);
-  c.fillStyle=style==='02'?['#e7faff','#f3b2f8','#fffbce'][b.k%3]:['#ff4969','#fff7da','#ffcd43'][b.k%3];
-  if(pixel||soft){
-   ['01010','11111','01110','00100'].forEach((row,y)=>{for(let x=0;x<5;x++)if(row[x]==='1')c.fillRect(x*4-10,y*4-8,4,4)})
-  }else{c.beginPath();c.moveTo(-6,-12);c.lineTo(10,1);c.lineTo(-2,11);c.closePath();c.fill();c.strokeStyle=style==='06'?'#231223':'#fff';c.lineWidth=2;c.stroke()}
-  c.restore()
- }
- if(chips.length||dents.length||[...touches.values()].some(p=>p.a<.999))start()
-}
-function pointer(e,first){
- const box=pad.getBoundingClientRect(),side=Math.min(box.width,box.height);
- const x=.5+(e.clientX-box.left-box.width/2)/side,y=.5+(e.clientY-box.top-box.height/2)/side;
- let p=touches.get(e.pointerId);
- if(first){
-  if(!press(x,y,true))return;
-  touches.set(e.pointerId,{x,y,a:.19});pad.setPointerCapture(e.pointerId)
- }else if(p&&Math.hypot(p.x-x,p.y-y)>(soft?.025:.052)&&press(x,y,false)){
-  p.x=x;p.y=y;start()
- }
-}
-function release(e){
- const p=touches.get(e.pointerId);if(!p)return;
- touches.delete(e.pointerId);dents.push(p);if(soft)sound('breath');start()
-}
-pad.onpointerdown=e=>pointer(e,true);pad.onpointermove=e=>pointer(e,false);
-pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=release;
-get('mute').onclick=()=>{muted=!muted;get('mute').textContent=muted?'声音关':'声音开';if(muted)Object.values(sounds).forEach(a=>a.pause())};
-get('reset').onclick=clean;
-pack.rows.forEach((row,i)=>{let b=document.createElement('button');b.textContent=({'01':'黏土','02':'水晶','03':'毛毡','05':'像素','06':'波普'})[row.id];b.onclick=()=>select(i);nav.append(b)});
-if(pack.rows.length===1)nav.style.display='none';
-document.onkeydown=e=>{
- if(box.open)return;
- if(e.key==='ArrowRight')select(current+1);
- if(e.key==='ArrowLeft')select(current-1);
- if(e.key.toLowerCase()==='r')clean();
- if(e.key===' '&&e.target===pad){e.preventDefault();press(.5,.5,true)}
-};
-select(0);
-</script></body></html>
+   if(id==='crystal'){
+     for(let [x,y,w] of [[-31,27,13],[37,68,10],[43,23,6],[-51,48,8],[62,32,15],[-70,66,20],[78,75,7],[-39,64,5]])create('bubble',x,y,w,0);
+     for(let j=0;j<50;j++){let x=Math.sin(j*24.12)*109,y=(j*37.1)%100;if(Math.abs(x)<23)continue;let a=create('star',x,y,1.1+j%4*.74,j%3*9);a.style.animationDelay=-j*.34+'s'}
+   }
+   if(id==='pop'){
+     let p=create('boom',0,46,110,0),pts=[];
+     for(let j=0;j<42;j++){let a=j*Math.PI/21,r=j%2?31:49-3*Math.sin(33*j);pts.push((50+r*Math.sin(a))+'% '+(50+r*Math.cos(a))+'%')}
+     p.style.clipPath='polygon('+pts.join(',')+')'
+   }
+ };
+ window.tapped=(x,y)=>{
+   const k=Toy.current;if(k==='pixel'||k==='yarn')return;
+   for(let i=0;i<(k==='clay'?4:9);i++){
+     const a=Math.random()*6.28,d=30+Math.random()*48,b=document.createElement('i');
+     b.className='speck '+(k==='crystal'?'star':k);
+     b.style.left=x+'px';b.style.top=y+'px';document.body.appendChild(b);
+     if(!b.animate){b.remove();continue}b.animate([{opacity:0,transform:'scale(.2)'},{offset:.32,opacity:1,transform:'translate('+Math.cos(a)*d*.67+'px,'+(Math.sin(a)*d*.67-15)+'px) scale(1.2)'},{opacity:0,transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+12)+'px) scale(.4) rotate(120deg)'}],{duration:400+Math.random()*225}).onfinish=()=>b.remove();
+   }
+ };
+ if(Toy.current)window.skinChange(Toy.current);
+})();
+</script>
+</body>
+</html>
